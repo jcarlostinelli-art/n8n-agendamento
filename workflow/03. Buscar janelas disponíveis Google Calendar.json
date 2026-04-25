@@ -1,0 +1,737 @@
+{
+  "name": "03. Buscar janelas disponíveis Google Calendar",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "periodo_inicio"
+            },
+            {
+              "name": "periodo_fim"
+            },
+            {
+              "name": "id_agenda"
+            },
+            {
+              "name": "tamanho_janela_minutos",
+              "type": "number"
+            },
+            {
+              "name": "granularidade",
+              "type": "number"
+            },
+            {
+              "name": "amostras",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1456,
+        1328
+      ],
+      "id": "ca4c4479-01c3-463f-a2b1-d26326dac151",
+      "name": "Gatilho"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n \"Dra Daniela\": { \"8e9bd230ff9e074561327998fc06d087b5384f2cb0fc17ab62c0f7ffccadd204@group.calendar.google.com\": {\n    \"segunda\": [\n      {\n        \"inicio\": \"08:00\", \n        \"fim\": \"12:00\"\n      }, \n      {\n        \"inicio\": \"14:00\", \n        \"fim\": \"18:00\"\n      }\n    ],\n    \"terça\": [\n      {\n        \"inicio\": \"08:00\", \n        \"fim\": \"12:00\"\n      }, \n      {\n        \"inicio\": \"14:00\", \n        \"fim\": \"18:00\"\n      }\n    ],\n    \"quarta\": [\n      {\n        \"inicio\": \"08:00\", \n        \"fim\": \"12:00\"\n      }\n    ],\n\n   \"quinta\": null,\n   \"sexta\": null,\n   \"sabado\": null,\n   \"domingo\": null\n }\n  },\n \"Dra Fernanda\": {\n\"117ecf1930bd5a257fbada44da2f404471fe2d9bf2b730cb7f859f7ef69ba36d@group.calendar.google.com\": {\n    \"segunda\": null,\n    \"terça\": null,\n    \"quarta\": [\n      {\n        \"inicio\": \"14:00\", \n        \"fim\": \"18:00\"\n      }\n    ],\n    \"quinta\": [\n      {\n        \"inicio\": \"08:00\", \n        \"fim\": \"12:00\"\n      }, \n      {\n        \"inicio\": \"14:00\", \n        \"fim\": \"18:00\"\n      }\n    ],\n    \"sexta\": [\n      {\n        \"inicio\": \"08:00\", \n        \"fim\": \"12:00\"\n      }, \n      {\n        \"inicio\": \"14:00\", \n        \"fim\": \"18:00\"\n      }\n    ],\n    \"sabado\": null,\n    \"domingo\": null\n}\n  },\n\"Dr Hernane\":{\"765b6daab7f4c901d9a4d807bf1aef9aec8568ca85450a8b1c45d7d830e6578c@group.calendar.google.com\": {\n    \"segunda\": [\n      {\n        \"inicio\": \"08:00\", \n        \"fim\": \"12:00\"\n      }, \n      {\n        \"inicio\": \"14:00\", \n        \"fim\": \"18:00\"\n      }\n    ],\n    \"terça\": [\n      {\n        \"inicio\": \"08:00\", \n        \"fim\": \"12:00\"\n      }, \n      {\n        \"inicio\": \"14:00\", \n        \"fim\": \"18:00\"\n      }\n    ],\n    \"quarta\": [\n      {\n        \"inicio\": \"08:00\", \n        \"fim\": \"12:00\"\n      }, \n      {\n        \"inicio\": \"14:00\", \n        \"fim\": \"18:00\"\n      }\n    ],\n    \"quinta\": [\n      {\n        \"inicio\": \"08:00\", \n        \"fim\": \"12:00\"\n      }, \n      {\n        \"inicio\": \"14:00\", \n        \"fim\": \"18:00\"\n      }\n    ],\n    \"sexta\": [\n      {\n        \"inicio\": \"08:00\", \n        \"fim\": \"12:00\"\n      }, \n      {\n        \"inicio\": \"14:00\", \n        \"fim\": \"18:00\"\n      }\n    ],\n    \"sabado\": null,\n    \"domingo\": null\n  }\n}\n}  ",
+        "includeOtherFields": true,
+        "options": {
+          "dotNotation": false
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2096,
+        1328
+      ],
+      "id": "2d573b8f-d143-4ff7-942a-f9c77aa74e71",
+      "name": "Disponibilidade"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5c5b28b-90e4-4cc4-a962-2ea27332245a",
+              "name": "periodo_inicio_timestamp",
+              "value": "={{ (new Date($('Gatilho').item.json.periodo_inicio) || $now.startOf('day')).format('X') }}",
+              "type": "number"
+            },
+            {
+              "id": "5ce5160d-3506-4cb8-b282-2bd5fcf0733a",
+              "name": "periodo_fim_timestamp",
+              "value": "={{ (new Date($('Gatilho').item.json.periodo_fim ) || $now.plus(1,'day').startOf('day')).format('X') }}",
+              "type": "number"
+            },
+            {
+              "id": "bc1d94bb-9a0a-4d0c-a760-642a07d96cbc",
+              "name": "tamanho_janela_minutos",
+              "value": "={{ $('Tamanho janela válido?').item.json.tamanho_janela_minutos || 60 }}",
+              "type": "number"
+            },
+            {
+              "id": "8cfe23c6-6e54-474f-b792-91e1d5323cce",
+              "name": "granularidade",
+              "value": "={{ $('Tamanho janela válido?').item.json.granularidade || 30 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2320,
+        1328
+      ],
+      "id": "f6c57fe8-14d4-4c51-8b74-ad94942fbce0",
+      "name": "Configurações"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * Divide um período de tempo em \"janelas\".\n */\n\nfunction formatar_data(data) {\n  const offset = data.getTimezoneOffset();\n  data.setTime(data.getTime() - 60 * offset * 1000);\n\n  return data.toISOString().slice(0, -5) + formatar_fuso(data);\n}\n\nfunction formatar_fuso(date) {\n  const offset = date.getTimezoneOffset();\n  const hora = Math.floor(Math.abs(offset) / 60);\n  const minutos = Math.abs(offset) % 60;\n  const sinal = offset <= 0 ? \"+\" : \"-\";\n\n  return `${sinal}${String(hora).padStart(2, \"0\")}:${String(minutos).padStart(\n    2,\n    \"0\"\n  )}`;\n}\n\nconst {\n  periodo_inicio_timestamp,\n  periodo_fim_timestamp,\n  granularidade,\n  tamanho_janela_minutos,\n} = $(\"Configurações\").first().json;\n\nconst total_minutos = (periodo_fim_timestamp - periodo_inicio_timestamp) / 60;\nconst quantidade_janelas = total_minutos / granularidade;\n\nconst janelas = [];\n\nfor (let janela_i = 0; janela_i < quantidade_janelas; janela_i++) {\n  const offset_janela = janela_i * granularidade * 60;\n  const inicio_janela_timestamp = periodo_inicio_timestamp + offset_janela;\n  const fim_janela_timestamp =\n    inicio_janela_timestamp + tamanho_janela_minutos * 60;\n\n  // Não criar janelas fora do período.\n  if (fim_janela_timestamp > periodo_fim_timestamp) {\n    break;\n  }\n\n  const inicio_janela = new Date(inicio_janela_timestamp * 1000);\n  const fim_janela = new Date(fim_janela_timestamp * 1000);\n\n  janelas.push({\n    inicio_janela: formatar_data(inicio_janela),\n    fim_janela: formatar_data(fim_janela),\n  });\n}\n\nreturn janelas;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2768,
+        1328
+      ],
+      "id": "c9d71a88-615c-44d6-8434-2194ea6e977d",
+      "name": "Gerar janelas de tempo",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * Filtra janelas pela disponibilidade da agenda.\n * Compatível com estrutura do nó \"Disponibilidade\" aninhada por profissional > id_agenda.\n * Ajustado para timezone America/Sao_Paulo.\n */\n\nconst TIMEZONE = 'America/Sao_Paulo';\n\nfunction removerAcentos(texto) {\n  return String(texto || '')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase()\n    .trim();\n}\n\nfunction tempoParaMinutos(tempoStr) {\n  const [horas, minutos] = String(tempoStr).split(':').map(Number);\n  return (horas * 60) + minutos;\n}\n\nfunction obterPartesDataBrasil(data) {\n  const formatter = new Intl.DateTimeFormat('pt-BR', {\n    timeZone: TIMEZONE,\n    weekday: 'long',\n    year: 'numeric',\n    month: '2-digit',\n    day: '2-digit',\n    hour: '2-digit',\n    minute: '2-digit',\n    hour12: false,\n  });\n\n  const parts = formatter.formatToParts(new Date(data));\n\n  const mapa = {};\n  for (const part of parts) {\n    if (part.type !== 'literal') {\n      mapa[part.type] = part.value;\n    }\n  }\n\n  return {\n    weekday: removerAcentos(mapa.weekday).replace('-feira', ''),\n    year: String(mapa.year),\n    month: String(mapa.month),\n    day: String(mapa.day),\n    hour: Number(mapa.hour),\n    minute: Number(mapa.minute),\n  };\n}\n\nfunction mesmaDataNoBrasil(inicio, fim) {\n  const a = obterPartesDataBrasil(inicio);\n  const b = obterPartesDataBrasil(fim);\n\n  return a.year === b.year && a.month === b.month && a.day === b.day;\n}\n\nfunction obterMinutosDaDataBrasil(data) {\n  const partes = obterPartesDataBrasil(data);\n  return (partes.hour * 60) + partes.minute;\n}\n\nfunction obterDiaSemanaBrasil(data) {\n  const partes = obterPartesDataBrasil(data);\n  return partes.weekday;\n}\n\nfunction normalizarDisponibilidadeDia(disponibilidade, diaSemana) {\n  if (!disponibilidade || typeof disponibilidade !== 'object') {\n    return null;\n  }\n\n  if (Array.isArray(disponibilidade[diaSemana])) {\n    return disponibilidade[diaSemana];\n  }\n\n  const diaNormalizado = removerAcentos(diaSemana);\n\n  for (const chave of Object.keys(disponibilidade)) {\n    if (removerAcentos(chave) === diaNormalizado) {\n      return disponibilidade[chave];\n    }\n  }\n\n  return null;\n}\n\nfunction janelaDentroDisponibilidade(janela, disponibilidade) {\n  const inicio = new Date(janela.inicio_janela);\n  const fim = new Date(janela.fim_janela);\n\n  if (isNaN(inicio.getTime()) || isNaN(fim.getTime())) {\n    return false;\n  }\n\n  if (!mesmaDataNoBrasil(inicio, fim)) {\n    return false;\n  }\n\n  const diaSemana = obterDiaSemanaBrasil(inicio);\n  const disponibilidadeDia = normalizarDisponibilidadeDia(disponibilidade, diaSemana);\n\n  if (!Array.isArray(disponibilidadeDia) || disponibilidadeDia.length === 0) {\n    return false;\n  }\n\n  const inicioJanela = obterMinutosDaDataBrasil(inicio);\n  const fimJanela = obterMinutosDaDataBrasil(fim);\n\n  for (const periodo of disponibilidadeDia) {\n    if (!periodo?.inicio || !periodo?.fim) continue;\n\n    const inicioPeriodo = tempoParaMinutos(periodo.inicio);\n    const fimPeriodo = tempoParaMinutos(periodo.fim);\n\n    if (inicioJanela >= inicioPeriodo && fimJanela <= fimPeriodo) {\n      return true;\n    }\n  }\n\n  return false;\n}\n\nfunction encontrarDisponibilidadePorAgenda(disponibilidadeJson, idAgenda) {\n  if (!disponibilidadeJson || typeof disponibilidadeJson !== 'object') {\n    return null;\n  }\n\n  if (disponibilidadeJson[idAgenda]) {\n    return disponibilidadeJson[idAgenda];\n  }\n\n  for (const profissional of Object.keys(disponibilidadeJson)) {\n    const bloco = disponibilidadeJson[profissional];\n\n    if (bloco && typeof bloco === 'object' && bloco[idAgenda]) {\n      return bloco[idAgenda];\n    }\n  }\n\n  return null;\n}\n\nconst janelas = $('Gerar janelas de tempo').all();\nconst gatilho = $('Gatilho').first().json;\nconst disponibilidadeJson = $('Disponibilidade').first().json;\n\nconst idAgenda = gatilho.id_agenda;\n\nif (!idAgenda) {\n  throw new Error('id_agenda não recebido no nó \"Gatilho\".');\n}\n\nif (!Array.isArray(janelas) || janelas.length === 0) {\n  return [];\n}\n\nconst disponibilidade = encontrarDisponibilidadePorAgenda(disponibilidadeJson, idAgenda);\n\nif (!disponibilidade) {\n  throw new Error(\n    `Disponibilidade não cadastrada para agenda ${idAgenda}. Verifique o nó \"Disponibilidade\".`\n  );\n}\n\nconst janelasFiltradas = janelas.filter(item =>\n  janelaDentroDisponibilidade(item.json, disponibilidade)\n);\nreturn janelasFiltradas;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3200,
+        1328
+      ],
+      "id": "68581a34-a39d-467b-8051-d57e0cb9b2f9",
+      "name": "Filtrar disponibilidade",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "type": "random"
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        3648,
+        1328
+      ],
+      "id": "60883e7e-da66-47d3-8a3d-0d4ccdc6658e",
+      "name": "Aleatoriza a ordem",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const entrada = $(\"Aleatoriza a ordem\").all();\n\nreturn entrada;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3872,
+        1328
+      ],
+      "id": "f4bc1134-1b8b-417c-ae2a-4c991405c84d",
+      "name": "Selecionar amostras",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * Verificar se as janelas de tempo disponíveis não conflitam com eventos já agendados.\n */\n\nfunction formatar_data(data) {\n  const offset = data.getTimezoneOffset();\n  data.setTime(data.getTime() - 60 * offset * 1000);\n\n  return data.toISOString().slice(0, -5) + formatar_fuso(data);\n}\n\nfunction formatar_fuso(data) {\n  const offset = data.getTimezoneOffset();\n  const hora = Math.floor(Math.abs(offset) / 60);\n  const minutos = Math.abs(offset) % 60;\n  const sinal = offset <= 0 ? \"+\" : \"-\";\n\n  return `${sinal}${String(hora).padStart(2, \"0\")}:${String(minutos).padStart(\n    2,\n    \"0\"\n  )}`;\n}\n\nconst janelas = $(\"Selecionar amostras\")\n  .all()\n  .map(({ json }) => ({\n    inicio_janela: new Date(json.inicio_janela),\n    fim_janela: new Date(json.fim_janela),\n  }));\n\nconst eventos = $(\"Consulta eventos no período\").all();\n\n// Se não há eventos agendados, todas as janelas estão disponíveis\nif (Object.keys(eventos[0].json).length === 0) {\n  return janelas.map(({ inicio_janela, fim_janela }) => ({\n    inicio_janela: formatar_data(inicio_janela),\n    fim_janela: formatar_data(fim_janela),\n  }));\n}\n\nconst periodo_eventos = eventos.map(({ json }) => ({\n  inicio_evento: new Date(json.start.dateTime),\n  fim_evento: new Date(json.end.dateTime),\n}));\n\nreturn janelas\n  .filter(({ inicio_janela, fim_janela }) => {\n    for (const { inicio_evento, fim_evento } of periodo_eventos) {\n      if (inicio_janela < fim_evento && fim_janela > inicio_evento) {\n        // Overlap da janela com o evento\n        return false;\n      }\n    }\n    return true;\n  })\n  .map(({ inicio_janela, fim_janela }) => ({\n    inicio_janela: formatar_data(inicio_janela),\n    fim_janela: formatar_data(fim_janela),\n  }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4096,
+        1328
+      ],
+      "id": "2aa6d137-4902-4f63-968e-d04437308070",
+      "name": "Verificar eventos na agenda",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9e63d847-edcd-4d79-9526-b9d42f1358c7",
+              "leftValue": "={{ [10, 15, 20, 30, 45, 60, 90, 120] }}",
+              "rightValue": "={{ $json.tamanho_janela_minutos || 60 }}",
+              "operator": {
+                "type": "array",
+                "operation": "contains",
+                "rightType": "any"
+              }
+            },
+            {
+              "id": "e06a278f-6b16-4f1e-8e04-78002eb7f02d",
+              "leftValue": "={{ [10, 15, 20, 30, 45, 60, 90, 120] }}",
+              "rightValue": "={{ $json.granularidade || 30 }}",
+              "operator": {
+                "type": "array",
+                "operation": "contains",
+                "rightType": "any"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1664,
+        1328
+      ],
+      "id": "5651ccff-af0b-49db-b24a-26977f267430",
+      "name": "Tamanho janela válido?"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "={{ $('Gatilho').item.json.id_agenda }}",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $('Configurações').item.json.periodo_inicio_timestamp.toDateTime('s') }}",
+        "timeMax": "={{ $('Configurações').item.json.periodo_fim_timestamp.toDateTime('s') }}",
+        "options": {
+          "recurringEventHandling": "expand",
+          "showHiddenInvitations": true
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        2544,
+        1328
+      ],
+      "id": "643f1326-730a-42eb-b4b6-bcb197e472a9",
+      "name": "Consulta eventos no período",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "FFDSjzrsmKZTFCeX",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ed84157f-b3d7-454c-88e9-099a28153c0a",
+              "leftValue": "={{ $('Gatilho').item.json.periodo_inicio.toDateTime() }}",
+              "rightValue": "= {{ $now }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "afterOrEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1872,
+        1328
+      ],
+      "id": "9f985c67-74af-48fa-96a5-6887c77a1abf",
+      "name": "Período válido?"
+    },
+    {
+      "parameters": {
+        "content": "### Configurar disponibilidade!",
+        "height": 256,
+        "width": 256,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2016,
+        1248
+      ],
+      "typeVersion": 1,
+      "id": "e9194bc3-07a1-4b5d-a4ea-0fefa50c5ad4",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "568f0822-bbc7-4e96-a32c-63953201e5b5",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2976,
+        1328
+      ],
+      "id": "87e06fde-23d6-4e62-9ab5-eaf0ead85aaa",
+      "name": "Alguma janela?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "568f0822-bbc7-4e96-a32c-63953201e5b5",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3408,
+        1328
+      ],
+      "id": "d7177aab-f7b8-4e2e-80bc-505edb8cd7b1",
+      "name": "Alguma janela?1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3648,
+        1520
+      ],
+      "id": "a69bd8a7-56ea-47bc-bdf4-a537d4848082",
+      "name": "Retorna vazio"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Tamanho da janela ou granularidade inválidos. Utilize um desses valores: [10, 15, 20, 30, 45, 60, 90, 120]"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        1520
+      ],
+      "id": "3a2c5dc1-7b0f-4c51-b04f-280a22190814",
+      "name": "Janela inválida"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Período informado já passou."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        1520
+      ],
+      "id": "932cf119-67e1-48c2-a5a4-e1dbc84959a1",
+      "name": "Período inválido"
+    },
+    {
+      "parameters": {
+        "content": "## Configurações e validações",
+        "height": 480,
+        "width": 1072,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1408,
+        1216
+      ],
+      "typeVersion": 1,
+      "id": "e23b924a-012f-40f3-b656-0d4c1e45af42",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Buscar eventos e construir janelas",
+        "height": 480,
+        "width": 1840,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2480,
+        1216
+      ],
+      "typeVersion": 1,
+      "id": "ca836f34-2eb0-4923-8d32-853062d6222f",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# Checklist\n- [x] Abrir node do Google Calendar e criar nova credencial\n- [x] Configurar node \"Disponibilidade\"\n",
+        "height": 144,
+        "width": 448,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        1504
+      ],
+      "id": "9dc803df-177f-45c2-95c7-95b168012ec6",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## 03. Buscar janelas disponíveis Google Calendar",
+        "height": 80,
+        "width": 560,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        752,
+        608
+      ],
+      "id": "b6edc693-7f16-49d2-b99f-5820d00353de",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "## Quer entender como funciona?\n\n\n### Assista o vídeo, deixe um like, e se inscreva no canal para ter acesso a mais workflows como esse!\n\n[![Vídeo YouTube Secretária v3](https://i1.ytimg.com/vi_webp/U3Qx-ayR7To/maxresdefault.webp)](https://www.youtube.com/watch?v=U3Qx-ayR7To)",
+        "height": 440,
+        "width": 500,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        704
+      ],
+      "id": "5a064882-a133-4b53-9dab-518c6a015665",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "## [Clique aqui e entre agora para tirar suas dúvidas](https://lucasmoreira.fazer.ai)\n[![Banner comunidade](https://framerusercontent.com/images/KIXMxk9eKCoCsNeVm1oaz5HnaQ.png)](https://lucasmoreira.fazer.ai)",
+        "height": 440,
+        "width": 1380,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        704
+      ],
+      "id": "5a971883-4e43-45b1-ba39-13bbc36bb4b5",
+      "name": "Sticky Note36"
+    },
+    {
+      "parameters": {
+        "content": "## Usei Hostinger pra este workflow.\n## Replique aqui.\n\n\n\n\n\n\n\n\n\n## [Use o cupom `FAZERAI` pra ter 10% de desconto na sua primeira compra!](https://www.hostg.xyz/SHIMV)\n\n\n",
+        "height": 316,
+        "width": 552,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        752,
+        1152
+      ],
+      "id": "23e25617-cb71-40ca-92a6-cc82b21d8f64",
+      "name": "Sticky Note21"
+    },
+    {
+      "parameters": {
+        "content": "[![Hostinger](https://framerusercontent.com/images/ptGVDA4KqG8GLNlWRDzFxaM.png?width=600&height=119)](https://www.hostg.xyz/SHIMV)\n",
+        "height": 96,
+        "width": 324,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        1264
+      ],
+      "id": "d9561110-1f11-4dc5-ae68-99045b873573",
+      "name": "Sticky Note29"
+    },
+    {
+      "parameters": {
+        "content": "[![fazer.ai](https://framerusercontent.com/images/HqY9djLTzyutSKnuLLqBr92KbM.png?scale-down-to=256)](https://fazer.ai?utm_source=n8n&utm_campaign=sec-v3)\n\n## Esse é um template faça você mesmo do canal\n## Lucas Moreira\n\n### Inscreva-se no nosso canal no YouTube\n[![YouTube Lucas Moreira](https://img.shields.io/youtube/channel/subscribers/UCtmp6SxzLscu0GRTbgM8FTw?style=flat-square&logo=youtube&label=Inscreva-se&color=f00)](https://youtube.com/@eulucassmoreira?si=0lH7hwX9pukjhmPQ)\n[![Instagram](https://img.shields.io/badge/instagram-black?logo=instagram&style=for-the-badge)](https://instagram.com/eulucassmoreira)\n[![GitHub fazer.ai](https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white&label)](https://github.com/fazer-ai)\n",
+        "height": 440,
+        "width": 550,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        752,
+        704
+      ],
+      "id": "6067fb8b-eb11-4e9f-a8d3-3294dfcac92a",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "@[youtube](FzVcigfqHjU)",
+        "height": 224,
+        "width": 368,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3216,
+        704
+      ],
+      "id": "8b28fc78-0c8b-4303-8cd0-65be376e547b",
+      "name": "Sticky Note17"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gatilho": {
+      "main": [
+        [
+          {
+            "node": "Tamanho janela válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Disponibilidade": {
+      "main": [
+        [
+          {
+            "node": "Configurações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurações": {
+      "main": [
+        [
+          {
+            "node": "Consulta eventos no período",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar janelas de tempo": {
+      "main": [
+        [
+          {
+            "node": "Alguma janela?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar disponibilidade": {
+      "main": [
+        [
+          {
+            "node": "Alguma janela?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aleatoriza a ordem": {
+      "main": [
+        [
+          {
+            "node": "Selecionar amostras",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Selecionar amostras": {
+      "main": [
+        [
+          {
+            "node": "Verificar eventos na agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tamanho janela válido?": {
+      "main": [
+        [
+          {
+            "node": "Período válido?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Janela inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consulta eventos no período": {
+      "main": [
+        [
+          {
+            "node": "Gerar janelas de tempo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Período válido?": {
+      "main": [
+        [
+          {
+            "node": "Disponibilidade",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Período inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alguma janela?": {
+      "main": [
+        [
+          {
+            "node": "Filtrar disponibilidade",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retorna vazio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alguma janela?1": {
+      "main": [
+        [
+          {
+            "node": "Aleatoriza a ordem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retorna vazio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "bb52572b-f51a-433c-97a3-51fc90753938",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f6cd1d1cf024ddd5fb451a7c500e8ab43a046db392ed1dee35fe2f2df42abef7"
+  },
+  "id": "L4NCJNZbclGkGLfx",
+  "tags": []
+}

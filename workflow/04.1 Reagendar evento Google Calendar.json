@@ -1,0 +1,940 @@
+{
+  "name": "04.1 Reagendar evento Google Calendar",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0423c482-5749-4c92-ba44-a33b281918a6",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2032,
+        880
+      ],
+      "id": "1f907d0f-976e-4f6f-9043-80b8f2dee811",
+      "name": "Janela disponível?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9a677f76-5e00-43f7-8f7d-6de17744391b",
+              "name": "erro",
+              "value": "HORÁRIO INDISPONÍVEL. VERIFICAR SE AGENDAMENTO JÁ NÃO FOI REALIZADO PARA ESSE CONTATO.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2384,
+        1008
+      ],
+      "id": "4249549f-e606-47a6-9b4c-4cb32602217f",
+      "name": "Retorna \"horário indisponível\""
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "evento_inicio"
+            },
+            {
+              "name": "duracao_minutos",
+              "type": "number"
+            },
+            {
+              "name": "titulo"
+            },
+            {
+              "name": "descricao"
+            },
+            {
+              "name": "id_agenda"
+            },
+            {
+              "name": "id_evento"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1584,
+        880
+      ],
+      "id": "7a6b4e11-03a6-4368-be4b-090a308179c8",
+      "name": "Gatilho"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a94abf94-1a64-4995-b4f1-4644993b3ece",
+              "name": "evento_fim",
+              "value": "={{ $('Gatilho').item.json.evento_inicio.toDateTime().plus($('Gatilho').item.json.duracao_minutos, 'minutes').toString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1584,
+        576
+      ],
+      "id": "072b73e8-227f-4aa1-9e61-055267a663c2",
+      "name": "Calcula fim do evento",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "L4NCJNZbclGkGLfx",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/L4NCJNZbclGkGLfx",
+          "cachedResultName": "03. Buscar janelas disponíveis Google Calendar"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tamanho_janela_minutos": "={{ $('Gatilho').item.json.duracao_minutos }}",
+            "periodo_inicio": "={{ $('Gatilho').item.json.evento_inicio }}",
+            "periodo_fim": "={{ new Date(new Date($('Gatilho').item.json.evento_inicio).getTime() + ($('Gatilho').item.json.duracao_minutos * 60000)).toISOString() }}",
+            "id_agenda": "={{ $('Gatilho').item.json.id_agenda }}",
+            "amostras": 1
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "periodo_inicio",
+              "displayName": "periodo_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "periodo_fim",
+              "displayName": "periodo_fim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "id_agenda",
+              "displayName": "id_agenda",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tamanho_janela_minutos",
+              "displayName": "tamanho_janela_minutos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "granularidade",
+              "displayName": "granularidade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": true
+            },
+            {
+              "id": "amostras",
+              "displayName": "amostras",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1824,
+        880
+      ],
+      "id": "8dda87ed-1d0a-4cd7-a089-105a7c94259a",
+      "name": "Buscar janelas disponíveis",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "### Configurar subworkflow!",
+        "height": 256,
+        "width": 256,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1744,
+        800
+      ],
+      "typeVersion": 1,
+      "id": "5b34c6eb-8e60-4d4a-9a2d-68f5e983a02c",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# Checklist\n- [ ] \"Buscar janelas disponíveis\" -> Subworkflow 03\n- [x] Abrir node do Google Calendar para selecionar credencial",
+        "height": 144,
+        "width": 480,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        1072
+      ],
+      "id": "1fb5dc7c-c3a4-49ce-abfc-e241daa4c732",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## 04. Criar evento Google Calendar",
+        "height": 80,
+        "width": 480,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        576
+      ],
+      "id": "c42657d6-021f-4637-b94b-1983e2e3dd6d",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "## Buscar janelas",
+        "height": 432,
+        "width": 672,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1536,
+        720
+      ],
+      "typeVersion": 1,
+      "id": "7df8b42d-3d44-442f-9e83-5b114414329b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Criar o evento",
+        "height": 208,
+        "width": 448,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2224,
+        720
+      ],
+      "typeVersion": 1,
+      "id": "fe5a0d00-1e90-44bc-8a2f-874a3c43143d",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Horário indisponível",
+        "height": 208,
+        "width": 448,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2224,
+        944
+      ],
+      "typeVersion": 1,
+      "id": "f2c0641a-29b0-459f-b601-f91e523804ad",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "faa4a0a7-cdb9-4729-8a7e-27193513b89a",
+              "name": "resultado",
+              "value": "AGENDAMENTO CRIADO",
+              "type": "string"
+            },
+            {
+              "id": "e6ee1079-a033-4240-be55-f2fbfdcc94b2",
+              "name": "id_evento",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3360,
+        800
+      ],
+      "id": "4d1d6b0b-2a80-4d03-97c8-9a469a3233f8",
+      "name": "Retorna evento criado"
+    },
+    {
+      "parameters": {
+        "content": "## Usei Hostinger pra este workflow.\n## Replique aqui.\n\n\n\n\n\n\n\n\n\n## [Use o cupom `FAZERAI` pra ter 10% de desconto na sua primeira compra!](https://www.hostg.xyz/SHIMV)\n\n\n",
+        "height": 316,
+        "width": 552,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        1120
+      ],
+      "id": "3b99fe71-0e2f-4b8c-a67a-4731b6e1e582",
+      "name": "Sticky Note21"
+    },
+    {
+      "parameters": {
+        "content": "[![Hostinger](https://framerusercontent.com/images/ptGVDA4KqG8GLNlWRDzFxaM.png?width=600&height=119)](https://www.hostg.xyz/SHIMV)\n",
+        "height": 96,
+        "width": 324,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        832,
+        1216
+      ],
+      "id": "6c167b49-e1dc-423b-9640-b97f2be08340",
+      "name": "Sticky Note29"
+    },
+    {
+      "parameters": {
+        "content": "[![fazer.ai](https://framerusercontent.com/images/HqY9djLTzyutSKnuLLqBr92KbM.png?scale-down-to=256)](https://fazer.ai?utm_source=n8n&utm_campaign=sec-v3)\n\n## Esse é um template faça você mesmo do canal\n## Lucas Moreira\n\n### Inscreva-se no nosso canal no YouTube\n[![YouTube Lucas Moreira](https://img.shields.io/youtube/channel/subscribers/UCtmp6SxzLscu0GRTbgM8FTw?style=flat-square&logo=youtube&label=Inscreva-se&color=f00)](https://youtube.com/@eulucassmoreira?si=0lH7hwX9pukjhmPQ)\n[![Instagram](https://img.shields.io/badge/instagram-black?logo=instagram&style=for-the-badge)](https://instagram.com/eulucassmoreira)\n[![GitHub fazer.ai](https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white&label)](https://github.com/fazer-ai)\n",
+        "height": 440,
+        "width": 550,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        672
+      ],
+      "id": "b8f717b2-883b-4d4b-ac6e-0dae562ed56e",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Gatilho').item.json.id_agenda }}",
+                    "rightValue": "765b6daab7f4c901d9a4d807bf1aef9aec8568ca85450a8b1c45d7d830e6578c@group.calendar.google.com",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "43161658-715e-41e1-9d31-36a0878efd89"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Dr Hernane"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "bb7120ef-1968-4518-99b4-7e361c6d919b",
+                    "leftValue": "={{ $('Gatilho').item.json.id_agenda }}",
+                    "rightValue": "8e9bd230ff9e074561327998fc06d087b5384f2cb0fc17ab62c0f7ffccadd204@group.calendar.google.com",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Dra Daniela"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "3c984e12-1e9b-446c-ae06-474c4ea89382",
+                    "leftValue": "={{ $('Gatilho').item.json.id_agenda }}",
+                    "rightValue": "117ecf1930bd5a257fbada44da2f404471fe2d9bf2b730cb7f859f7ef69ba36d@group.calendar.google.com",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Dra Fernanda"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        2720,
+        784
+      ],
+      "id": "59859cc2-0097-429b-b6c1-a1f5e6ea77e9",
+      "name": "Switch profissional"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "36d9ba65-ec0b-42a1-9847-3b2516d7780b",
+              "name": "telefone_profissional",
+              "value": "+5527999251093",
+              "type": "string"
+            },
+            {
+              "id": "9d4fd2d2-71ab-4aa6-b1d7-f033ac36dd27",
+              "name": "nome_profissional",
+              "value": "Dr Hernane",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2880,
+        672
+      ],
+      "id": "060289d2-49f0-46cf-ab3c-e22c36148d4d",
+      "name": "Set Dr Hernane"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c3cb3aa9-e325-40b4-bb46-4178b7019551",
+              "name": "telefone_profissional",
+              "value": "+5527999251093",
+              "type": "string"
+            },
+            {
+              "id": "a20fc6f0-bd3f-45e3-a47a-aa5b7671db78",
+              "name": "nome_profissional",
+              "value": "Dra Daniela",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2896,
+        800
+      ],
+      "id": "5b197099-a4f9-4b4c-841b-3c2188f95d69",
+      "name": "Set Dra Daniela"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "29a7404a-bb0b-4f5c-946d-1a123b10b3be",
+              "name": "telefone_profissional",
+              "value": "+5527999251093",
+              "type": "string"
+            },
+            {
+              "id": "5cde1d39-d857-4171-8f74-bb76b0f6985e",
+              "name": "nome_profissional",
+              "value": "Dra Fernanda",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2880,
+        960
+      ],
+      "id": "d779266d-358d-4c2d-9a6a-e8903071709b",
+      "name": "Set Dra Fernanda"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.z-api.io/instances/3E9D8E47D0E512E2B46026C865D6B97F/token/F2DD63D36D03B99AD9B081DA/send-text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "client-token",
+              "value": "F7af900a612934af2a605a2132d4cccb7S"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "phone",
+              "value": "={{ $json.telefone_profissional }}"
+            },
+            {
+              "name": "message",
+              "value": "=🔁 Reagendamento\n\n👨‍⚕️ Profissional:\nAntes: {{ $('Dados notificação reagendamento').item.json.profissional_antigo }}\nAgora: {{ $json.nome_profissional }}\n\n👤 Paciente: {{ $('Dados notificação reagendamento').item.json.nome_paciente }}\n\n📅 Antes:\n{{ $('Dados notificação reagendamento').item.json.data_antiga }} às {{ $('Dados notificação reagendamento').item.json.hora_antiga }}\n\n📅 Agora:\n{{ $('Dados notificação reagendamento').item.json.data_nova }} às {{ $('Dados notificação reagendamento').item.json.hora_nova }}\n\nGerado automaticamente via sistema"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3136,
+        800
+      ],
+      "id": "9dc113a0-d8c7-4507-bb3e-6cae2804b03c",
+      "name": "Notificar profissional"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "={{ $('Gatilho').item.json.id_agenda }}",
+          "mode": "id"
+        },
+        "eventId": "={{ $('Gatilho').item.json.id_evento }}",
+        "updateFields": {
+          "end": "={{ $json.fim_janela }}",
+          "start": "={{ $json.inicio_janela }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        2288,
+        784
+      ],
+      "id": "99f80bec-2749-43c6-bdc7-ee9b83bf0d71",
+      "name": "Atualizar (reagendar)",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "FFDSjzrsmKZTFCeX",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "879bbfdc-8741-40c7-8e4c-3f9fcab951b8",
+              "name": "data_antiga",
+              "value": "={{ $('Guardar dados antigos').item.json.data_antiga }}",
+              "type": "string"
+            },
+            {
+              "id": "2f4dbf33-6c76-4fef-9560-2f230fd6faf5",
+              "name": "hora_antiga",
+              "value": "={{ $('Guardar dados antigos').item.json.hora_antiga }}",
+              "type": "string"
+            },
+            {
+              "id": "6f42c7db-4327-46fb-bacc-5edd5f7be662",
+              "name": "data_nova",
+              "value": "={{ $('Atualizar (reagendar)').item.json.start.dateTime.substring(0,10) }}",
+              "type": "string"
+            },
+            {
+              "id": "04fd0ab9-fad8-4dcb-bfcd-15635f37d621",
+              "name": "hora_nova",
+              "value": "={{ $('Atualizar (reagendar)').item.json.start.dateTime.substring(11,16) }}",
+              "type": "string"
+            },
+            {
+              "id": "d9ac9f9c-d3ca-4ebb-b9ee-823bc05f7d2f",
+              "name": "profissional_antigo",
+              "value": "={{ $('Guardar dados antigos').item.json.profissional_antigo }}",
+              "type": "string"
+            },
+            {
+              "id": "86adfa8d-df5b-4415-81c5-35a23379c99b",
+              "name": "nome_paciente",
+              "value": "={{ $('Atualizar (reagendar)').item.json.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "f51518f3-99d9-4b9f-827e-594222507ca6",
+              "name": "descricao",
+              "value": "={{ $('Atualizar (reagendar)').item.json.description }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2496,
+        784
+      ],
+      "id": "5f1eefda-3005-4cdf-84be-2369f2fd19f9",
+      "name": "Dados notificação reagendamento"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c703a9a-aa6a-46fa-ad74-3e536f33be94",
+              "name": "evento_inicio_antigo",
+              "value": "={{ $('Gatilho').item.json.evento_inicio }}",
+              "type": "string"
+            },
+            {
+              "id": "c7a6105a-f814-495c-93d5-f3737290a3a3",
+              "name": "nome_profissional_antigo",
+              "value": "={{ $('Gatilho').item.json.nome_profissional }}",
+              "type": "string"
+            },
+            {
+              "id": "c2c6759f-6794-4b79-85a8-22d28f54fcde",
+              "name": "data_antiga",
+              "value": "={{ $('Gatilho').item.json.evento_inicio.substring(0,10) }}",
+              "type": "string"
+            },
+            {
+              "id": "681f333a-ef07-47c3-8211-5cf665a81f0e",
+              "name": "hora_antiga",
+              "value": "={{ $('Gatilho').item.json.evento_inicio.substring(11,16) }}",
+              "type": "string"
+            },
+            {
+              "id": "eb1622b9-64ab-4ea1-90b7-00e388af6580",
+              "name": "profissional_antigo",
+              "value": "={{ $('Gatilho').item.json.nome_profissional }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2144,
+        592
+      ],
+      "id": "d659e2e7-6fab-4509-8c77-ba1d406c7d48",
+      "name": "Guardar dados antigos"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "calendar": {
+          "__rl": true,
+          "value": "={{ $('Gatilho').item.json.id_agenda }}",
+          "mode": "id"
+        },
+        "eventId": "={{ $('Gatilho').item.json.id_evento }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1824,
+        576
+      ],
+      "id": "fb75d788-4247-45c7-be89-a1e8f068e87c",
+      "name": "Buscar evento antigo",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "FFDSjzrsmKZTFCeX",
+          "name": "Google Calendar account"
+        }
+      },
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Janela disponível?": {
+      "main": [
+        [
+          {
+            "node": "Guardar dados antigos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retorna \"horário indisponível\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gatilho": {
+      "main": [
+        [
+          {
+            "node": "Buscar janelas disponíveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcula fim do evento": {
+      "main": [
+        []
+      ]
+    },
+    "Buscar janelas disponíveis": {
+      "main": [
+        [
+          {
+            "node": "Janela disponível?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch profissional": {
+      "main": [
+        [
+          {
+            "node": "Set Dr Hernane",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Dra Daniela",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Dra Fernanda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Dr Hernane": {
+      "main": [
+        [
+          {
+            "node": "Notificar profissional",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar profissional": {
+      "main": [
+        [
+          {
+            "node": "Retorna evento criado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Dra Daniela": {
+      "main": [
+        [
+          {
+            "node": "Notificar profissional",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Dra Fernanda": {
+      "main": [
+        [
+          {
+            "node": "Notificar profissional",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar (reagendar)": {
+      "main": [
+        [
+          {
+            "node": "Dados notificação reagendamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados notificação reagendamento": {
+      "main": [
+        [
+          {
+            "node": "Switch profissional",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar dados antigos": {
+      "main": [
+        [
+          {
+            "node": "Atualizar (reagendar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar evento antigo": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4b27da55-15ea-4b15-b690-6104637c7321",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f6cd1d1cf024ddd5fb451a7c500e8ab43a046db392ed1dee35fe2f2df42abef7"
+  },
+  "id": "YyX5XOnaPg0G8yez",
+  "tags": []
+}
