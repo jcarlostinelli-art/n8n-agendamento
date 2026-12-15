@@ -1,7 +1,7 @@
 # Projeto n8n - Agendamento
 
 ## Descrição
-Automação de atendimento via WhatsApp com n8n, Chatwoot e Google Calendar.
+Nova versão em desenvolvimento para automação de atendimento via WhatsApp com n8n, WAHA, PostgreSQL e Google Calendar.
 
 ## Funcionalidades
 - Agendamento de consultas
@@ -19,9 +19,10 @@ Automação de atendimento via WhatsApp com n8n, Chatwoot e Google Calendar.
 - 04.1 Reagendar evento Google Calendar
 
 ## Integrações
+- n8n
 - Google Calendar
-- Chatwoot
-- WhatsApp API
+- WAHA (WhatsApp API)
+- PostgreSQL
 
 ## Observações
 Fluxo em desenvolvimento com foco em estabilidade de produção.
